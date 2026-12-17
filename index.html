@@ -44,7 +44,6 @@
     }
 
     html {
-      scroll-behavior: smooth;
       -webkit-tap-highlight-color: transparent;
     }
 
@@ -75,6 +74,87 @@
       aspect-ratio: 9 / 16;
     }
 
+    /* Professional lightweight page & section transitions */
+    @keyframes pageLoadIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes sectionSwitchIn {
+      0% {
+        opacity: 0.45;
+        transform: translateY(12px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    main {
+      animation: pageLoadIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .section-transitioning {
+      animation: sectionSwitchIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    #page-transition-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      z-index: 60;
+      pointer-events: none;
+      background: linear-gradient(90deg, #b3281b, #ef4a38, #ff6b57);
+      transform-origin: left center;
+      transform: scaleX(0);
+      opacity: 0;
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+
+    .nav-link {
+      position: relative;
+      padding-bottom: 2px;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -3px;
+      height: 2px;
+      border-radius: 999px;
+      background-color: #ef4a38;
+      transform: scaleX(0);
+      transform-origin: center;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .nav-link.is-active {
+      color: #ffffff;
+    }
+    .nav-link.is-active::after {
+      transform: scaleX(1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      main,
+      .section-transitioning {
+        animation: none;
+      }
+      #page-transition-bar,
+      .nav-link::after {
+        transition: none;
+      }
+    }
+
     /* Custom Dark Range Slider */
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
@@ -100,6 +180,7 @@
 </head>
 <body class="antialiased selection:bg-crimson-600 selection:text-white">
   <div aria-hidden="true" class="ambient-backdrop"></div>
+  <div id="page-transition-bar" aria-hidden="true"></div>
 
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 rounded-lg border border-crimson-500/40 bg-[#1e0808]/95 px-4 py-3 text-sm font-medium text-white shadow-2xl transition-all duration-300">
@@ -124,10 +205,10 @@
 
       <!-- Desktop Nav -->
       <nav class="hidden items-center gap-7 text-sm font-medium text-stone-300 md:flex">
-        <a href="#sample" class="transition-colors hover:text-white">Sample Video</a>
-        <a href="#layanan" class="transition-colors hover:text-white">Layanan</a>
-        <a href="#sosmed" class="transition-colors hover:text-white">Sosial Media</a>
-        <a href="#kontak" class="transition-colors hover:text-white">Pesan Cepat</a>
+        <a href="#sample" class="nav-link transition-colors hover:text-white">Sample Video</a>
+        <a href="#layanan" class="nav-link transition-colors hover:text-white">Layanan</a>
+        <a href="#sosmed" class="nav-link transition-colors hover:text-white">Sosial Media</a>
+        <a href="#kontak" class="nav-link transition-colors hover:text-white">Pesan Cepat</a>
       </nav>
 
       <div class="flex items-center gap-3 md:hidden">
@@ -535,6 +616,116 @@
   <script>
     lucide.createIcons();
 
+    // Crisp section-to-section transition (never slows manual wheel/touch scroll)
+    const transitionBar = document.getElementById('page-transition-bar');
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let activeScrollAnim = null;
+    let barTimer = null;
+
+    function triggerTopBarTransition() {
+      if (prefersReducedMotion || !transitionBar) return;
+      clearTimeout(barTimer);
+      transitionBar.style.transition = 'none';
+      transitionBar.style.transform = 'scaleX(0)';
+      transitionBar.style.opacity = '1';
+      void transitionBar.offsetWidth;
+      transitionBar.style.transition = 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease';
+      transitionBar.style.transform = 'scaleX(1)';
+      barTimer = setTimeout(() => {
+        transitionBar.style.opacity = '0';
+      }, 340);
+    }
+
+    function animateSectionEntrance(targetEl) {
+      if (prefersReducedMotion || !targetEl) return;
+      targetEl.classList.remove('section-transitioning');
+      void targetEl.offsetWidth;
+      targetEl.classList.add('section-transitioning');
+      setTimeout(() => targetEl.classList.remove('section-transitioning'), 450);
+    }
+
+    function cancelActiveScroll() {
+      if (activeScrollAnim !== null) {
+        cancelAnimationFrame(activeScrollAnim);
+        activeScrollAnim = null;
+      }
+    }
+    window.addEventListener('wheel', cancelActiveScroll, { passive: true });
+    window.addEventListener('touchstart', cancelActiveScroll, { passive: true });
+
+    function navigateToSection(targetEl, onDone) {
+      if (!targetEl) return;
+      triggerTopBarTransition();
+
+      if (prefersReducedMotion) {
+        targetEl.scrollIntoView({ block: 'start' });
+        if (onDone) onDone();
+        return;
+      }
+
+      cancelActiveScroll();
+      const header = document.querySelector('header');
+      const headerOffset = header ? header.offsetHeight + 8 : 72;
+      const startY = window.scrollY;
+      const rect = targetEl.getBoundingClientRect();
+      const targetY = Math.max(0, startY + rect.top - (targetEl.id === 'beranda' ? headerOffset : 68));
+      const distance = targetY - startY;
+      const duration = Math.min(440, Math.max(240, Math.abs(distance) * 0.32));
+      const startTime = performance.now();
+
+      animateSectionEntrance(targetEl);
+
+      function step(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(1, elapsed / duration);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        window.scrollTo(0, startY + distance * eased);
+        if (progress < 1) {
+          activeScrollAnim = requestAnimationFrame(step);
+        } else {
+          activeScrollAnim = null;
+          if (onDone) onDone();
+        }
+      }
+      activeScrollAnim = requestAnimationFrame(step);
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+      anchor.addEventListener('click', (e) => {
+        const href = anchor.getAttribute('href');
+        if (!href || href === '#') return;
+        const target = document.querySelector(href);
+        if (target) {
+          e.preventDefault();
+          navigateToSection(target);
+        }
+      });
+    });
+
+    // Active navigation indicator based on visible section
+    const navLinks = document.querySelectorAll('.nav-link');
+    const trackedSections = ['beranda', 'sample', 'layanan', 'kontak', 'sosmed']
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
+
+    function setActiveNav(id) {
+      navLinks.forEach((link) => {
+        const match = link.getAttribute('href') === '#' + id;
+        link.classList.toggle('is-active', match);
+      });
+    }
+
+    if ('IntersectionObserver' in window) {
+      const sectionObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setActiveNav(entry.target.id);
+          }
+        });
+      }, { rootMargin: '-35% 0px -50% 0px', threshold: 0 });
+      trackedSections.forEach((sec) => sectionObserver.observe(sec));
+    }
+
     const WA_NUMBER = '6289505332334';
     const WA_DISPLAY = '089505332334';
     let toastTimer = null;
@@ -611,10 +802,9 @@
         const svc = btn.getAttribute('data-service');
         const selectEl = document.getElementById('input-layanan');
         selectEl.value = svc;
-        document.getElementById('kontak').scrollIntoView({ behavior: 'smooth' });
-        setTimeout(() => {
+        navigateToSection(document.getElementById('kontak'), () => {
           document.getElementById('input-nama').focus({ preventScroll: true });
-        }, 350);
+        });
       });
     });
 
