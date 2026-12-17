@@ -43,17 +43,52 @@
       color-scheme: dark;
     }
 
+    html {
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
       font-family: 'Inter', system-ui, sans-serif;
+      background-color: #0b0303;
+      color: #f3ecec;
+      overflow-x: hidden;
+      touch-action: manipulation;
+    }
+
+    /* GPU-composited ambient backdrop (smooth 60fps+ without scroll repaint jank) */
+    .ambient-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      transform: translateZ(0);
+      will-change: transform;
       background-color: #0b0303;
       background-image:
         radial-gradient(ellipse 65% 48% at 86% 14%, rgba(239, 74, 56, 0.25) 0%, rgba(145, 22, 22, 0.08) 46%, transparent 72%),
         radial-gradient(ellipse 50% 45% at 8% 52%, rgba(185, 28, 28, 0.14) 0%, transparent 65%),
         radial-gradient(ellipse 55% 42% at 92% 84%, rgba(239, 74, 56, 0.18) 0%, transparent 68%),
         linear-gradient(180deg, #0d0404 0%, #140505 52%, #090202 100%);
-      background-attachment: fixed;
-      color: #f3ecec;
-      overflow-x: hidden;
+    }
+
+    /* Subtle smooth reveal for scrolled sections */
+    .smooth-reveal {
+      opacity: 0;
+      transform: translate3d(0, 16px, 0);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+    .smooth-reveal.is-visible {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .smooth-reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
     }
 
     /* Subtle crimson side rim lighting matching the reference image */
@@ -104,6 +139,7 @@
   </style>
 </head>
 <body class="antialiased selection:bg-crimson-600 selection:text-white">
+  <div aria-hidden="true" class="ambient-backdrop"></div>
 
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 rounded-lg border border-crimson-500/40 bg-[#1e0808]/95 px-4 py-3 text-sm font-medium text-white shadow-2xl backdrop-blur-md transition-all duration-300">
@@ -169,7 +205,7 @@
           </div>
 
           <h1 class="font-serif text-3xl font-bold leading-[1.15] tracking-tight text-white sm:text-4xl lg:text-5xl">
-            Visualisasi Sejarah &amp; Konten Iklan Berbasis
+            Visualisasi Sejarah dan Konten Iklan Berbasis
             <span class="mt-1 block italic text-crimson-500">AI Video.</span>
           </h1>
 
@@ -182,7 +218,7 @@
               href="#layanan"
               class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-crimson-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-crimson-600/25 transition-all hover:bg-crimson-500 hover:shadow-crimson-500/40 sm:w-auto"
             >
-              <span>Lihat Layanan &amp; Biaya</span>
+              <span>Lihat Layanan dan Biaya</span>
               <i data-lucide="arrow-down" class="h-4 w-4"></i>
             </a>
 
@@ -245,8 +281,8 @@
       <div class="mx-auto max-w-5xl px-5">
         <div class="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <p class="text-xs font-semibold uppercase tracking-widest text-crimson-400">Layanan &amp; Jasa</p>
-            <h2 class="mt-1.5 text-2xl font-bold tracking-tight text-white sm:text-3xl">Pilihan Program &amp; Kerja Sama</h2>
+            <p class="text-xs font-semibold uppercase tracking-widest text-crimson-400">Layanan dan Jasa</p>
+            <h2 class="mt-1.5 text-2xl font-bold tracking-tight text-white sm:text-3xl">Pilihan Program dan Kerja Sama</h2>
           </div>
           <p class="max-w-md text-sm text-stone-400">
             Semua layanan ditangani langsung dan konsultasi dilakukan via WhatsApp.
@@ -255,7 +291,7 @@
 
         <div class="grid gap-6 lg:grid-cols-2">
           <!-- Service 1: Kelas AI Video ONLINE Privat -->
-          <article class="flex flex-col justify-between rounded-2xl border border-white/10 bg-gradient-to-b from-[#1f0a0a]/85 to-[#120505]/95 p-6 shadow-xl backdrop-blur-md transition-all hover:border-crimson-500/45 sm:p-8">
+          <article class="smooth-reveal flex flex-col justify-between rounded-2xl border border-white/10 bg-gradient-to-b from-[#1f0a0a]/85 to-[#120505]/95 p-6 shadow-xl transition-all duration-300 ease-out hover:border-crimson-500/45 sm:p-8">
             <div>
               <div class="flex items-start justify-between gap-4">
                 <div>
@@ -315,7 +351,7 @@
           </article>
 
           <!-- Service 2: Order Video Iklan UMKM -->
-          <article class="flex flex-col justify-between rounded-2xl border border-white/10 bg-gradient-to-b from-[#1f0a0a]/85 to-[#120505]/95 p-6 shadow-xl backdrop-blur-md transition-all hover:border-crimson-500/45 sm:p-8">
+          <article class="smooth-reveal flex flex-col justify-between rounded-2xl border border-white/10 bg-gradient-to-b from-[#1f0a0a]/85 to-[#120505]/95 p-6 shadow-xl transition-all duration-300 ease-out hover:border-crimson-500/45 sm:p-8">
             <div>
               <div class="flex items-start justify-between gap-4">
                 <div>
@@ -389,9 +425,9 @@
         </div>
 
         <!-- Business Inquiry & Collab Banner -->
-        <div class="mt-6 flex flex-col items-start justify-between gap-5 rounded-2xl border border-crimson-500/30 bg-gradient-to-r from-[#2c0a0a] via-[#1c0707] to-[#120505] p-6 text-white shadow-xl sm:flex-row sm:items-center sm:p-8">
+        <div class="smooth-reveal mt-6 flex flex-col items-start justify-between gap-5 rounded-2xl border border-crimson-500/30 bg-gradient-to-r from-[#2c0a0a] via-[#1c0707] to-[#120505] p-6 text-white shadow-xl sm:flex-row sm:items-center sm:p-8">
           <div>
-            <p class="text-xs font-semibold uppercase tracking-widest text-crimson-400">Kemitraan &amp; Kolaborasi</p>
+            <p class="text-xs font-semibold uppercase tracking-widest text-crimson-400">Kemitraan dan Kolaborasi</p>
             <h3 class="mt-1 text-lg font-bold sm:text-xl">Business Inquiry, Collab, dll</h3>
             <p class="mt-1 text-sm text-stone-300">
               Terbuka untuk kerja sama brand, proyek konten sejarah, atau kolaborasi kreatif.
@@ -424,8 +460,8 @@
             </p>
           </div>
 
-          <div class="lg:col-span-7">
-            <form id="wa-form" class="rounded-2xl border border-white/10 bg-[#170707]/85 p-6 shadow-2xl backdrop-blur-md">
+          <div class="smooth-reveal lg:col-span-7">
+            <form id="wa-form" class="rounded-2xl border border-white/10 bg-[#170707]/85 p-6 shadow-2xl">
               <div class="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label for="input-nama" class="block text-xs font-semibold text-stone-200">Nama Anda</label>
@@ -481,7 +517,7 @@
         <div class="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
           <div>
             <p class="text-xs font-semibold uppercase tracking-widest text-crimson-400">All Sosmed</p>
-            <h2 class="mt-1 text-lg font-bold text-white">Ikuti Karya &amp; Update Terbaru</h2>
+            <h2 class="mt-1 text-lg font-bold text-white">Ikuti Karya dan Update Terbaru</h2>
           </div>
 
           <div class="flex flex-wrap items-center gap-3">
@@ -536,8 +572,64 @@
     </div>
   </footer>
 
+  <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
   <script>
     lucide.createIcons();
+
+    // Smooth inertial scrolling (desktop wheel) + smooth anchor navigation
+    let lenis = null;
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (typeof Lenis !== 'undefined' && !prefersReducedMotion) {
+      lenis = new Lenis({
+        duration: 1.15,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        smoothWheel: true,
+        wheelMultiplier: 0.95,
+        touchMultiplier: 1.1,
+      });
+      function raf(time) {
+        lenis.raf(time);
+        requestAnimationFrame(raf);
+      }
+      requestAnimationFrame(raf);
+    }
+
+    function smoothScrollTo(targetEl) {
+      if (!targetEl) return;
+      if (lenis) {
+        lenis.scrollTo(targetEl, { offset: -72, duration: 1.1 });
+      } else {
+        targetEl.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
+      }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+      anchor.addEventListener('click', (e) => {
+        const href = anchor.getAttribute('href');
+        if (!href || href === '#') return;
+        const target = document.querySelector(href);
+        if (target) {
+          e.preventDefault();
+          smoothScrollTo(target);
+        }
+      });
+    });
+
+    // Smooth reveal on scroll
+    const revealEls = document.querySelectorAll('.smooth-reveal');
+    if ('IntersectionObserver' in window && !prefersReducedMotion) {
+      const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+      revealEls.forEach((el) => revealObserver.observe(el));
+    } else {
+      revealEls.forEach((el) => el.classList.add('is-visible'));
+    }
 
     const WA_NUMBER = '6289505332334';
     const WA_DISPLAY = '089505332334';
@@ -615,8 +707,10 @@
         const svc = btn.getAttribute('data-service');
         const selectEl = document.getElementById('input-layanan');
         selectEl.value = svc;
-        document.getElementById('kontak').scrollIntoView({ behavior: 'smooth' });
-        document.getElementById('input-nama').focus();
+        smoothScrollTo(document.getElementById('kontak'));
+        setTimeout(() => {
+          document.getElementById('input-nama').focus({ preventScroll: true });
+        }, 550);
       });
     });
 
