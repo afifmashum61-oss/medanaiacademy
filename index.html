@@ -144,13 +144,41 @@
       transform: scaleX(1);
     }
 
+    /* Directional scroll-reveal transitions (from left, right, and bottom) */
+    .sr-item {
+      opacity: 0;
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sr-left {
+      transform: translate3d(-28px, 0, 0);
+    }
+    .sr-right {
+      transform: translate3d(28px, 0, 0);
+    }
+    .sr-up {
+      transform: translate3d(0, 28px, 0);
+    }
+    .sr-item.sr-show {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+    .sr-d1 {
+      transition-delay: 80ms;
+    }
+    .sr-d2 {
+      transition-delay: 160ms;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       main,
       .section-transitioning {
         animation: none;
       }
       #page-transition-bar,
-      .nav-link::after {
+      .nav-link::after,
+      .sr-item {
+        opacity: 1;
+        transform: none;
         transition: none;
       }
     }
@@ -318,21 +346,21 @@
     </section>
 
     <!-- Services Section -->
-    <section id="layanan" class="scroll-mt-20 border-t border-white/[0.08] bg-[#120505]/70 py-14 sm:py-20">
+    <section id="layanan" class="scroll-mt-20 overflow-x-clip border-t border-white/[0.08] bg-[#120505]/70 py-14 sm:py-20">
       <div class="mx-auto max-w-5xl px-5">
         <div class="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
+          <div class="sr-item sr-left">
             <p class="text-xs font-semibold uppercase tracking-widest text-crimson-400">Layanan dan Jasa</p>
             <h2 class="mt-1.5 text-2xl font-bold tracking-tight text-white sm:text-3xl">Pilihan Program dan Kerja Sama</h2>
           </div>
-          <p class="max-w-md text-sm text-stone-400">
+          <p class="sr-item sr-right max-w-md text-sm text-stone-400">
             Semua layanan ditangani langsung dan konsultasi dilakukan via WhatsApp.
           </p>
         </div>
 
         <div class="grid gap-6 lg:grid-cols-2">
           <!-- Service 1: Kelas AI Video ONLINE Privat -->
-          <article class="flex flex-col justify-between rounded-2xl border border-white/10 bg-gradient-to-b from-[#1f0a0a]/90 to-[#120505]/95 p-6 shadow-xl transition-colors duration-200 hover:border-crimson-500/45 sm:p-8">
+          <article class="sr-item sr-left sr-d1 flex flex-col justify-between rounded-2xl border border-white/10 bg-gradient-to-b from-[#1f0a0a]/90 to-[#120505]/95 p-6 shadow-xl transition-colors duration-200 hover:border-crimson-500/45 sm:p-8">
             <div>
               <div class="flex items-start justify-between gap-4">
                 <div>
@@ -392,7 +420,7 @@
           </article>
 
           <!-- Service 2: Order Video Iklan UMKM -->
-          <article class="flex flex-col justify-between rounded-2xl border border-white/10 bg-gradient-to-b from-[#1f0a0a]/90 to-[#120505]/95 p-6 shadow-xl transition-colors duration-200 hover:border-crimson-500/45 sm:p-8">
+          <article class="sr-item sr-right sr-d1 flex flex-col justify-between rounded-2xl border border-white/10 bg-gradient-to-b from-[#1f0a0a]/90 to-[#120505]/95 p-6 shadow-xl transition-colors duration-200 hover:border-crimson-500/45 sm:p-8">
             <div>
               <div class="flex items-start justify-between gap-4">
                 <div>
@@ -466,7 +494,7 @@
         </div>
 
         <!-- Business Inquiry & Collab Banner -->
-        <div class="mt-6 flex flex-col items-start justify-between gap-5 rounded-2xl border border-crimson-500/30 bg-gradient-to-r from-[#2c0a0a] via-[#1c0707] to-[#120505] p-6 text-white shadow-xl sm:flex-row sm:items-center sm:p-8">
+        <div class="sr-item sr-up sr-d1 mt-6 flex flex-col items-start justify-between gap-5 rounded-2xl border border-crimson-500/30 bg-gradient-to-r from-[#2c0a0a] via-[#1c0707] to-[#120505] p-6 text-white shadow-xl sm:flex-row sm:items-center sm:p-8">
           <div>
             <p class="text-xs font-semibold uppercase tracking-widest text-crimson-400">Kemitraan dan Kolaborasi</p>
             <h3 class="mt-1 text-lg font-bold sm:text-xl">Business Inquiry, Collab, dll</h3>
@@ -490,10 +518,10 @@
     </section>
 
     <!-- Quick WhatsApp Message Builder -->
-    <section id="kontak" class="scroll-mt-20 border-t border-white/[0.08] py-14 sm:py-16">
+    <section id="kontak" class="scroll-mt-20 overflow-x-clip border-t border-white/[0.08] py-14 sm:py-16">
       <div class="mx-auto max-w-5xl px-5">
         <div class="grid gap-10 lg:grid-cols-12">
-          <div class="lg:col-span-5">
+          <div class="sr-item sr-left lg:col-span-5">
             <p class="text-xs font-semibold uppercase tracking-widest text-crimson-400">Kontak Langsung</p>
             <h2 class="mt-1.5 text-2xl font-bold tracking-tight text-white">Siapkan Pesan</h2>
             <p class="mt-3 text-sm leading-relaxed text-stone-400">
@@ -501,7 +529,7 @@
             </p>
           </div>
 
-          <div class="lg:col-span-7">
+          <div class="sr-item sr-up sr-d1 lg:col-span-7">
             <form id="wa-form" class="rounded-2xl border border-white/10 bg-[#170707]/85 p-6 shadow-2xl">
               <div class="grid gap-4 sm:grid-cols-2">
                 <div>
@@ -553,15 +581,15 @@
     </section>
 
     <!-- All Sosmed Section -->
-    <section id="sosmed" class="scroll-mt-20 border-t border-white/[0.08] bg-[#120505]/70 py-12">
+    <section id="sosmed" class="scroll-mt-20 overflow-x-clip border-t border-white/[0.08] bg-[#120505]/70 py-12">
       <div class="mx-auto max-w-5xl px-5">
         <div class="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
-          <div>
+          <div class="sr-item sr-left">
             <p class="text-xs font-semibold uppercase tracking-widest text-crimson-400">All Sosmed</p>
             <h2 class="mt-1 text-lg font-bold text-white">Ikuti Karya dan Update Terbaru</h2>
           </div>
 
-          <div class="flex flex-wrap items-center gap-3">
+          <div class="sr-item sr-right sr-d1 flex flex-wrap items-center gap-3">
             <a
               href="https://www.instagram.com/medan_amrulloh?evlk=MWJxNHJldG9kYW5lNQ%3D%3D&utm_source=qr"
               target="_blank"
@@ -724,6 +752,22 @@
         });
       }, { rootMargin: '-35% 0px -50% 0px', threshold: 0 });
       trackedSections.forEach((sec) => sectionObserver.observe(sec));
+    }
+
+    // Directional scroll reveal observer (side & bottom)
+    const srItems = document.querySelectorAll('.sr-item');
+    if ('IntersectionObserver' in window && !prefersReducedMotion) {
+      const srObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('sr-show');
+            srObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -36px 0px' });
+      srItems.forEach((el) => srObserver.observe(el));
+    } else {
+      srItems.forEach((el) => el.classList.add('sr-show'));
     }
 
     const WA_NUMBER = '6289505332334';
